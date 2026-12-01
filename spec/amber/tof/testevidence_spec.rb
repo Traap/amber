@@ -66,6 +66,18 @@ describe 'Test Evidence' do
       expect(f).to eq('.txt')
     end
   end
+
+  describe 'step status' do
+    it 'replaces an earlier status instead of appending it' do
+      options = Amber::Options.new
+      options.data[:writer] = 'Ascii'
+      filename = 'factory/case/status-replace/status-replace.yaml'
+      Amber::TestEvidence.record_test_case_status(filename, 1, 'PASS', options)
+      Amber::TestEvidence.record_test_case_status(filename, 1, 'FAIL', options)
+
+      expect(File.read(Amber::TestEvidence.status_path(filename, 1, options))).to eq('FAIL')
+    end
+  end
 end
 # rubocop:enable Metrics/BlockLength
 

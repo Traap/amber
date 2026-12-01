@@ -184,23 +184,23 @@ module Amber
     # ---------------------------------------------------------------------- }}}
     # {{{ record_test_case_status
 
-    # rubocop:disable Metrics/MethodLength -- legacy evidence API
+    # A status file holds the latest result. A later run replaces it.
     def self.record_test_case_status(input, nbr, test_result, options)
-      handle =
-        TestEvidence.open_file(
-          TestEvidence.assemble_test_output_root(options) +
-          File.dirname(input) +
-          File::SEPARATOR +
-          File.basename(input, '.*') +
-          TestEvidence::STEP_FILE +
-          nbr.to_s.rjust(3, '0') +
-          TestEvidence::STEP_STATUS +
-          TestEvidence.use_file_extension(options)
-        )
-      handle.write(test_result)
-      TestEvidence.close_file(handle)
+      path = status_path(input, nbr, options)
+      TestEvidence.create_directory_when_needed(File.dirname(path))
+      File.write(path, test_result)
     end
-    # rubocop:enable Metrics/MethodLength -- legacy evidence API
+
+    def self.status_path(input, nbr, options)
+      TestEvidence.assemble_test_output_root(options) +
+        File.dirname(input) +
+        File::SEPARATOR +
+        File.basename(input, '.*') +
+        TestEvidence::STEP_FILE +
+        nbr.to_s.rjust(3, '0') +
+        TestEvidence::STEP_STATUS +
+        TestEvidence.use_file_extension(options)
+    end
 
     # ---------------------------------------------------------------------- }}}
     # {{{ close_file
