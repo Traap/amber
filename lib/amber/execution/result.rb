@@ -38,6 +38,19 @@ module Amber
       def success?
         passed?
       end
+
+      # One pass/fail decision for every writer. A skipped result is not a pass.
+      def status_report
+        [passed? ? 'PASS' : 'FAIL', report_output]
+      end
+
+      private
+
+      def report_output
+        return stdout if passed?
+
+        [stderr, stdout, error&.message].compact.reject(&:empty?).uniq.join("\n")
+      end
     end
   end
 end

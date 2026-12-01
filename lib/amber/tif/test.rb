@@ -7,11 +7,6 @@ require 'amber/utility/substitute'
 
 # -------------------------------------------------------------------------- }}}
 module Amber
-  # {{{ Class ShellError
-
-  class ShellError < StandardError; end
-
-  # ------------------------------------------------------------------------ }}}
   # {{{ Class Test documentation.
   #
   # The base class for all Test.  Amber process YAML files such as:
@@ -89,11 +84,7 @@ module Amber
 
     def run_command
       puts @command if @options.verbose?
-      status = system(@command)
-    rescue ShellError
-      msg = "System command failed: #{status}"
-      puts "#{msg}\n" if @options.verbose
-      abort msg
+      system(@command)
     end
 
     # ---------------------------------------------------------------------- }}}

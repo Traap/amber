@@ -6,11 +6,6 @@ require 'amber/tof/writers/ascii/test'
 
 # -------------------------------------------------------------------------- }}}
 module Amber
-  # {{{ ShellError
-
-  class ShellError < StandardError; end
-
-  # ------------------------------------------------------------------------ }}}
   # {{{ Decorate test step output with Ascii text. }}}
   class AsciiTestStep < Amber::AsciiTest
     # {{{ initialize
@@ -35,60 +30,22 @@ module Amber
     # {{{ run_command
 
     def run_command
-      time_start, time_end, stdout, stderr, status = time_run_command
-      @test_result, output = check_status(stdout, stderr, status)
-      record_results(time_start, time_end, output)
-    rescue ShellError
-      msg = record_failure(stderr, status)
-      abort msg
-    end
-
-    # ---------------------------------------------------------------------- }}}
-    # {{{ time_run_command
-
-    def time_run_command
       time_start = Time.new
-      stdout, stderr, status = @decoratee.run_command
-      time_end = Time.new
-      [time_start, time_end, stdout, stderr, status]
+      result = @decoratee.run_command
+      @test_result, output = result.status_report
+      record_results(time_start, Time.new, output, result.evidence)
     end
 
     # ---------------------------------------------------------------------- }}}
     # {{{ record_results
 
-    def record_results(time_start, time_end, output)
+    def record_results(time_start, time_end, output, evidence)
       @handle.write "  Execution start: #{time_start.strftime('%b %d, %Y %T.%6N')}\n"
       @handle.write "  Execution end: #{time_end.strftime('%b %d, %Y %T.%6N')}\n"
       @handle.write "  Test Result: #{@test_result}\n"
-      evidence = @decoratee.runtime_evidence || @decoratee.evidence
       @handle.write "     Evidence: #{evidence}\n"
       @handle.write "#{output}\n"
       @handle.flush
-    end
-
-    # ---------------------------------------------------------------------- }}}
-    # {{{ record_results
-
-    def record_failure(stderr, status)
-      msg = "System command failed: #{status}"
-      @handle.write "#{stderr}\n#{msg}\n"
-      @handle.flush
-      puts "#{msg}\n" if @options.verbose
-      msg
-    end
-
-    # ---------------------------------------------------------------------- }}}
-    # {{{ check_status
-
-    def check_status(stdout, stderr, status)
-      if status.success?
-        @test_result = 'PASS'
-        output = stdout
-      else
-        @test_result = 'FAIL'
-        output = stderr
-      end
-      [@test_result, output]
     end
 
     # ---------------------------------------------------------------------- }}}
