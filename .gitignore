@@ -9,3 +9,6 @@ coverage/
 pkg/
 private-rubygen-server.rb
 test-output/
+.env
+.env.local
+/worktrees/
