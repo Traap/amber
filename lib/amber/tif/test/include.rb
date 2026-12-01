@@ -19,17 +19,20 @@ module Amber
     def run_command
       files = included_files
       record_included_files(files)
-      Amber::Workflow.new(@options, run: @run).walk(files) do |nodes|
-        nodes.each { |node| fail_when_needed(node) }
-      end
+      failed = failed_files(files)
+      return if failed.empty?
+
+      raise ChildFailure, "Included factory failed: #{failed.join(', ')}"
     end
 
     private
 
-    def fail_when_needed(node)
-      return unless failed_node?(node)
-
-      raise ChildFailure, "Included factory failed: #{node.filename}"
+    def failed_files(files)
+      failed = []
+      Amber::Workflow.new(@options, run: @run).walk(files) do |nodes|
+        nodes.each { |node| failed << node.filename if failed_node?(node) }
+      end
+      failed
     end
 
     def failed_node?(node)

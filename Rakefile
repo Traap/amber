@@ -76,7 +76,9 @@ namespace :validate do
   end
 
   task :do_validation do
-    run_command!(validate_cmd.call)
+    # Exit 3 means an included step failed after the plan finished writing
+    # evidence. The validation plan records those results and still builds.
+    run_command!(validate_cmd.call, acceptable: [3])
   end
 
   task :verify_report_inputs do
@@ -114,12 +116,14 @@ namespace :validate do
     File.join(ENV.fetch('AMBERPATH'), 'bin', 'amber')
   end
 
-  def run_command!(command)
+  def run_command!(command, acceptable: [])
     puts command.shelljoin
     stdout, stderr, status = Open3.capture3(*command)
     puts stdout unless stdout.empty?
     warn stderr unless stderr.empty?
-    abort "Command failed with status #{status.exitstatus}: #{command.shelljoin}" unless status.success?
+    return if status.success? || acceptable.include?(status.exitstatus)
+
+    abort "Command failed with status #{status.exitstatus}: #{command.shelljoin}"
   end
 end
 

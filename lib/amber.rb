@@ -35,10 +35,13 @@ module Amber
 
     def execute(argv)
       @opts = CommandLineOptions.parse argv
-      dump_parsed_data_and_exit(argv)       if @opts.dump?
-      obliterate_test_output                if @opts.obliterate?
-      orchestrate_workflow                  if @opts.files?
-      record_environment                    if @opts.log_environment?
+      dump_parsed_data_and_exit(argv) if @opts.dump?
+      run_factory
+    rescue Amber::Include::ChildFailure => e
+      warn e.message
+      exit 3
+    ensure
+      record_environment if @opts&.log_environment? && !@opts.dump?
     end
 
     # ---------------------------------------------------------------------- }}}
@@ -65,6 +68,11 @@ module Amber
 
     # ---------------------------------------------------------------------- }}}
     # {{{ Orchestrate workflow
+
+    def run_factory
+      obliterate_test_output if @opts.obliterate?
+      orchestrate_workflow if @opts.files?
+    end
 
     def orchestrate_workflow
       Workflow.new(@opts).orchestrate

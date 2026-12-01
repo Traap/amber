@@ -10,7 +10,7 @@ module Amber
       web_session_pool ocr_engine navigation_adapter
     ].freeze
 
-    attr_reader :options
+    attr_reader :options, :included_failures
     attr_accessor(*SERVICES)
 
     def initialize(options = Options.new, **services)
@@ -18,6 +18,7 @@ module Amber
       raise ArgumentError, "Unknown run service: #{unknown.join(', ')}" unless unknown.empty?
 
       @options = options
+      @included_failures = []
       services.each { |name, value| public_send(:"#{name}=", value) }
     end
 
