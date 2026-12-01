@@ -15,8 +15,8 @@ require 'amber/tof/writers/writer_factory'
 module Amber
   # A test case is a collection of one or more test steps.
   class TestCase < Amber::Test
-    def initialize(filename, data, options)
-      super('Test Case', filename, data, options)
+    def initialize(filename, data, run)
+      super('Test Case', filename, data, run)
     end
 
     def run_command
@@ -27,7 +27,7 @@ module Amber
       @data['steps'].each do |s|
         nbr += 1
         step = Amber::WriterFactory.get_test_step(
-          @filename, @data, @options, s, nbr, workingdir
+          @filename, @data, @run, s, nbr, workingdir
         )
         step.process
       end
@@ -48,7 +48,7 @@ module Amber
       definition = Amber::Execution::WebCase.from_yaml(@data)
       steps = web_steps(definition)
       validate_web_navigation(definition, steps)
-      return steps.map { Amber::Execution::Result.new(status: :skipped) } if simulation?
+      return steps.map { Amber::Execution::Result.new(status: :skipped) } if @run.mode != :execute
 
       session = web_session(definition)
       adapter = web_adapter(session)
@@ -62,14 +62,10 @@ module Amber
     end
     # rubocop:enable Metrics/MethodLength -- keeps web lifecycle orchestration together
 
-    def simulation?
-      @options.simulate? || @options.dryrun?
-    end
-
     # rubocop:disable Metrics/MethodLength -- selects pooled or owned lifecycle
     def web_session(definition)
-      if @options.web_session_pool
-        return @options.web_session_pool.session(
+      if @run.web_session_pool
+        return @run.web_session_pool.session(
           browser: definition.browser,
           configuration: definition.configuration,
           output_directory: web_output_directory
@@ -77,7 +73,7 @@ module Amber
       end
 
       Amber::Execution::WebSession.new(
-        browser_factory: @options.browser_factory || Amber::Execution::BrowserFactory.new,
+        browser_factory: @run.browser_factory || Amber::Execution::BrowserFactory.new,
         browser: definition.browser,
         configuration: definition.configuration,
         output_directory: web_output_directory
@@ -95,7 +91,7 @@ module Amber
     def web_steps(definition)
       resolved_web_steps(definition).each_with_index.map do |step_data, index|
         step = Amber::TestStep.new(
-          @filename, @data, @options, step_data, index + 1, set_working_dir
+          @filename, @data, @run, step_data, index + 1, set_working_dir
         )
         validate_web_step(step)
         step
@@ -104,15 +100,15 @@ module Amber
 
     # rubocop:disable Metrics/AbcSize, Metrics/MethodLength -- adapter precedence and setup
     def web_adapter(session)
-      return @options.web_adapter_factory.call(session) if @options.web_adapter_factory
+      return @run.web_adapter_factory.call(session) if @run.web_adapter_factory
 
-      registry = @options.adapter_registry
+      registry = @run.adapter_registry
       return registry.fetch(:web) if registry&.registered?(:web)
 
       resolver = factory_file_resolver
       browser_actions = Amber::Execution::BrowserActions.new(session, fixture_resolver: resolver)
       handlers = browser_actions.handlers
-      handlers.merge!(Amber::Execution::OcrActions.new(session, @options.ocr_engine).handlers) if @options.ocr_engine
+      handlers.merge!(Amber::Execution::OcrActions.new(session, @run.ocr_engine).handlers) if @run.ocr_engine
       adapter = Amber::Execution::WebAdapter.new(handlers)
       browser_actions.adapter = adapter
       return adapter unless definition_navigation_file(session)
@@ -125,7 +121,7 @@ module Amber
         Amber::Execution::NavigationRunner.new(
           navigation: navigation,
           action_adapter: adapter,
-          navigation_adapter: @options.navigation_adapter
+          navigation_adapter: @run.navigation_adapter
         ).method(:execute)
       )
       adapter
@@ -160,7 +156,7 @@ module Amber
     def web_writer_steps(definition, adapter)
       resolved_web_steps(definition).each_with_index.map do |step_data, index|
         step = Amber::WriterFactory.get_test_step(
-          @filename, @data, @options, step_data, index + 1, set_working_dir
+          @filename, @data, @run, step_data, index + 1, set_working_dir
         )
         step.decoratee.execution_adapter = adapter
         step

@@ -18,7 +18,7 @@ module Amber
     # {{{ initialize
 
     def initialize(decoratee, macro)
-      super(decoratee.type, decoratee.filename, decoratee.data, decoratee.options)
+      super(decoratee.type, decoratee.filename, decoratee.data, decoratee.run)
       @macro       = macro
       @decoratee   = decoratee
       @handle      = nil
@@ -67,7 +67,7 @@ module Amber
     # {{{ run_command
 
     def run_command
-      @decoratee.run_command if @options.run?
+      @decoratee.run_command if @run.mode != :dry_run
     end
 
     # ---------------------------------------------------------------------- }}}

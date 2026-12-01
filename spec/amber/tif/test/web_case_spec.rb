@@ -3,9 +3,10 @@
 # rubocop:disable Metrics/BlockLength -- keeps web case fixtures readable
 RSpec.describe Amber::TestCase do
   let(:options) { Amber::Options.new }
+  let(:run) { Amber::Run.new(options) }
   let(:browser_factory) { instance_double('browser_factory') }
   let(:adapter) { instance_double('web_adapter') }
-  let(:test_case) { described_class.new('factory/case/web/generic.yaml', data, options) }
+  let(:test_case) { described_class.new('factory/case/web/generic.yaml', data, run) }
   let(:data) do
     {
       'name' => 'generic web case',
@@ -20,8 +21,8 @@ RSpec.describe Amber::TestCase do
   end
 
   it 'runs an explicit web case through injected factories' do
-    options.browser_factory = browser_factory
-    options.web_adapter_factory = proc { |session| expect(session.browser_name).to eq('Firefox'); adapter }
+    run.browser_factory = browser_factory
+    run.web_adapter_factory = proc { |session| expect(session.browser_name).to eq('Firefox'); adapter }
     allow(adapter).to receive(:start)
     allow(adapter).to receive(:execute).and_return(Amber::Execution::Result.new(status: :passed))
     allow(adapter).to receive(:close)
@@ -50,8 +51,8 @@ RSpec.describe Amber::TestCase do
     ocr_engine = instance_double('ocr_engine', extract: 'Bonjour le monde')
     browser = instance_double('browser')
     allow(browser_factory).to receive(:start).and_return(browser)
-    options.browser_factory = browser_factory
-    options.ocr_engine = ocr_engine
+    run.browser_factory = browser_factory
+    run.ocr_engine = ocr_engine
 
     results = test_case.run_command
 
@@ -68,8 +69,8 @@ RSpec.describe Amber::TestCase do
     data['steps'][0] = {
       'type' => 'web', 'action' => 'input', 'target' => 'start-date'
     }
-    options.browser_factory = browser_factory
-    options.web_adapter_factory = proc { adapter }
+    run.browser_factory = browser_factory
+    run.web_adapter_factory = proc { adapter }
     allow(adapter).to receive(:start)
     allow(adapter).to receive(:execute).and_return(Amber::Execution::Result.new(status: :passed))
     allow(adapter).to receive(:close)
@@ -86,8 +87,8 @@ RSpec.describe Amber::TestCase do
     data['steps'][0] = {
       'type' => 'web', 'action' => 'fill', 'target' => 'date-range-form'
     }
-    options.browser_factory = browser_factory
-    options.web_adapter_factory = proc { adapter }
+    run.browser_factory = browser_factory
+    run.web_adapter_factory = proc { adapter }
     allow(adapter).to receive(:start)
     allow(adapter).to receive(:execute).and_return(Amber::Execution::Result.new(status: :passed))
     allow(adapter).to receive(:close)
@@ -113,8 +114,8 @@ RSpec.describe Amber::TestCase do
       ],
       'record' => 'screenshot'
     }
-    options.browser_factory = browser_factory
-    options.web_adapter_factory = proc { adapter }
+    run.browser_factory = browser_factory
+    run.web_adapter_factory = proc { adapter }
     allow(adapter).to receive(:start)
     allow(adapter).to receive(:execute).and_return(Amber::Execution::Result.new(status: :passed))
     allow(adapter).to receive(:close)
@@ -142,8 +143,8 @@ RSpec.describe Amber::TestCase do
 
   it 'validates web steps but does not start a browser during simulation' do
     options.data[:simulate] = true
-    options.browser_factory = browser_factory
-    options.web_adapter_factory = proc { raise 'adapter must not be created' }
+    run.browser_factory = browser_factory
+    run.web_adapter_factory = proc { raise 'adapter must not be created' }
 
     results = test_case.run_command
 

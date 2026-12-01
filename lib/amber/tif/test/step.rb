@@ -16,8 +16,8 @@ module Amber
 
     # {{{ Initialize TestStep
 
-    def initialize(filename, data, options, step, number, workingdir)
-      super('Test Step', filename, data, options)
+    def initialize(filename, data, run, step, number, workingdir)
+      super('Test Step', filename, data, run)
 
       @step_data = step.dup.freeze
       @adapter_type = (step['type'] || 'command').to_s
@@ -26,8 +26,8 @@ module Amber
       @parameters = (step['parameters'] || {}).dup.freeze
       @input = step['input']
       register_default_adapters
-      define_expectation(options, step, number)
-      define_command(options, step, workingdir) if @adapter_type == 'command'
+      define_expectation(@options, step, number)
+      define_command(@options, step, workingdir) if @adapter_type == 'command'
     end
 
     # ---------------------------------------------------------------------- }}}
@@ -54,7 +54,7 @@ module Amber
         Amber::Substitute.strings(@filename, options, step['argument'])
       )
 
-      echo = @options.simulate? ? 'echo ' : nil
+      echo = 'echo ' if @run.mode == :simulate
       sudo = use_sudo(step)
 
       @command = "#{echo}#{sudo}#{command} #{argument}"
@@ -104,7 +104,7 @@ module Amber
     private
 
     def adapter_registry
-      @options.adapter_registry ||= Amber::Execution::AdapterRegistry.new
+      @run.adapter_registry ||= Amber::Execution::AdapterRegistry.new
     end
 
     def register_default_adapters

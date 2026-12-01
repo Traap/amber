@@ -12,8 +12,8 @@ module Amber
   class Include < Amber::Test
     # {{{ Initialize Include File Object
 
-    def initialize(data, options)
-      super(nil, 'Include', data, options)
+    def initialize(data, run)
+      super(nil, 'Include', data, run)
     end
 
     # ---------------------------------------------------------------------- }}}
