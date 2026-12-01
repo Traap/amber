@@ -36,8 +36,8 @@ describe 'Include paths' do
   end
 end
 
-def write_case(dir, command)
-  path = File.join(dir, 'child.yaml')
+def write_case(dir, command, name = 'child.yaml')
+  path = File.join(dir, name)
   lines = ['case:', '  name: child', '  purpose: child case', '  steps:',
            "    - command: '#{command}'", '      confirm: ran', '      expectation: done']
   File.write(path, "#{lines.join("\n")}\n")
@@ -72,6 +72,23 @@ describe 'Include execution' do
       expect(File.read(log)).to include(path)
       expect(File.read(log)).not_to include('bin/amber')
       expect(pool).not_to have_received(:close)
+    end
+  end
+end
+
+describe 'Include failure order' do
+  let(:options) { Amber::Options.new }
+
+  it 'runs a later included file before reporting the failure' do
+    Dir.mktmpdir do |dir|
+      failed = write_case(dir, 'false', 'failed.yaml')
+      marker = File.join(dir, 'ran')
+      later = write_case(dir, "touch #{marker}", 'later.yaml')
+      data = { 'file' => [{ 'name' => failed }, { 'name' => later }] }
+
+      expect { include_run(data, options).run_command }
+        .to raise_error(Amber::Include::ChildFailure, /#{Regexp.escape(failed)}/)
+      expect(File).to exist(marker)
     end
   end
 end

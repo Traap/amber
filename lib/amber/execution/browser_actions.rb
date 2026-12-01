@@ -157,6 +157,12 @@ module Amber
         locator.is_a?(Hash) ? browser.element(**symbolize(locator)) : browser.element(id: locator)
       end
 
+      # Watir's generic element has no value or checked? reader. Those methods
+      # belong to the input subtype.
+      def control(step)
+        element(step).to_subtype
+      end
+
       def parameter(step, name)
         step.parameters[name.to_sym]
       end
@@ -191,11 +197,11 @@ module Amber
         when 'text' then element(step).text == value.to_s
         when 'contains' then element(step).text.include?(value.to_s)
         when 'title' then browser.title == value.to_s
-        when 'value' then element(step).value == value.to_s
+        when 'value' then control(step).value == value.to_s
         when 'enabled' then element(step).enabled?
         when 'disabled' then !element(step).enabled?
-        when 'checked' then element(step).checked?
-        when 'unchecked' then !element(step).checked?
+        when 'checked' then control(step).checked?
+        when 'unchecked' then !control(step).checked?
         else raise ArgumentError, "Unsupported browser assertion: #{condition}"
         end
       end

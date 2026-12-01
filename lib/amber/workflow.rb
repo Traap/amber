@@ -36,16 +36,18 @@ module Amber
     def orchestrate
       open_session_pool
       walk(@options.data[:files])
+      raise_included_failures
     ensure
       @run.web_session_pool&.close
       @run.web_session_pool = nil
     end
 
     # Walk factory files on this run. Does not open or close the browser pool.
+    # An included failure is remembered so later files still run.
     def walk(files)
       Array(files).each do |filename|
         parse_yaml_file(filename)
-        @test.each(&:process)
+        process_nodes
         yield @test if block_given?
       end
     end
@@ -143,6 +145,20 @@ module Amber
     # ---------------------------------------------------------------------- }}}
 
     private
+
+    def process_nodes
+      @test.each do |node|
+        node.process
+      rescue Amber::Include::ChildFailure => e
+        @run.included_failures << e.message
+      end
+    end
+
+    def raise_included_failures
+      return if @run.included_failures.empty?
+
+      raise Amber::Include::ChildFailure, @run.included_failures.uniq.join("\n")
+    end
 
     def open_session_pool
       return if @run.web_session_pool

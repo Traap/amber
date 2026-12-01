@@ -3,6 +3,23 @@
 require 'amber'
 require 'tempfile'
 
+def workflow_case(dir, name, command)
+  path = File.join(dir, name)
+  lines = ['case:', '  name: child', '  purpose: child case', '  steps:',
+           "    - command: '#{command}'", '      confirm: ran', '      expectation: done']
+  File.write(path, "#{lines.join("\n")}\n")
+  path
+end
+
+def workflow_plan(dir, first, second)
+  path = File.join(dir, 'plan.yaml')
+  lines = ['plan:', '  name: parent', '  purpose: parent plan', 'includes:',
+           '  - file:', "    - name: #{first}",
+           '  - file:', "    - name: #{second}"]
+  File.write(path, "#{lines.join("\n")}\n")
+  path
+end
+
 describe Amber::Workflow do
   let(:options) { Amber::Options.new }
   let(:workflow) { described_class.new(options) }
@@ -33,6 +50,25 @@ describe Amber::Workflow do
 
       expect { workflow.parse_yaml_file(file.path) }
         .to raise_error(ArgumentError, /unsupported key: unknown/)
+    end
+  end
+end
+
+describe 'included failures' do
+  let(:options) { Amber::Options.new }
+  let(:workflow) { Amber::Workflow.new(options) }
+
+  it 'runs a later include after an earlier included case fails' do
+    Dir.mktmpdir do |dir|
+      marker = File.join(dir, 'ran')
+      failed = workflow_case(dir, 'failed.yaml', 'false')
+      later = workflow_case(dir, 'later.yaml', "touch #{marker}")
+      options.data[:files] = [workflow_plan(dir, failed, later)]
+      options.data[:dryrun] = false
+
+      expect { workflow.orchestrate }
+        .to raise_error(Amber::Include::ChildFailure, /failed\.yaml/)
+      expect(File).to exist(marker)
     end
   end
 end

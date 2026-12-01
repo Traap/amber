@@ -115,7 +115,8 @@ RSpec.describe Amber::Execution::BrowserActions do
   end
 
   it 'asserts a selected control value' do
-    element = instance_double('element', value: '5')
+    control = instance_double('control', value: '5')
+    element = instance_double('element', to_subtype: control)
     allow(browser).to receive(:element).with(id: 'integer').and_return(element)
 
     result = actions.assert(
@@ -126,10 +127,12 @@ RSpec.describe Amber::Execution::BrowserActions do
   end
 
   it 'asserts checked and unchecked controls' do
-    checked = instance_double('element', checked?: true)
-    unchecked = instance_double('element', checked?: false)
-    allow(browser).to receive(:element).with(id: 'choice-a').and_return(checked)
-    allow(browser).to receive(:element).with(id: 'choice-b').and_return(unchecked)
+    checked = instance_double('control', checked?: true)
+    unchecked = instance_double('control', checked?: false)
+    choice_a = instance_double('element', to_subtype: checked)
+    choice_b = instance_double('element', to_subtype: unchecked)
+    allow(browser).to receive(:element).with(id: 'choice-a').and_return(choice_a)
+    allow(browser).to receive(:element).with(id: 'choice-b').and_return(choice_b)
 
     checked_result = actions.assert(
       step('assert', target: 'choice-a', parameters: { condition: 'checked' }), nil
