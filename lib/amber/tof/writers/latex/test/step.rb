@@ -9,11 +9,6 @@ require 'yaml'
 
 # -------------------------------------------------------------------------- }}}
 module Amber
-  # {{{ Class ShellError
-
-  class ShellError < StandardError; end
-
-  # ------------------------------------------------------------------------ }}}
   # Decorate test step output with LaTeX text.
   class LaTeXTestStep < Amber::LaTeXTest
     # {{{ initilize
@@ -54,22 +49,15 @@ module Amber
 
     def run_command
       time_start = Time.new
-      stdout, stderr, status = @decoratee.run_command
-      @test_result, output = check_status(stdout, stderr, status)
-      time_end = Time.new
-      record_evidence(time_start, time_end, output)
-    rescue ShellError
-      msg = "System command failed: #{status}"
-      @handle.write "#{stderr}\n#{msg}\n"
-      @handle.flush
-      abort msg
+      result = @decoratee.run_command
+      @test_result, output = result.status_report
+      record_evidence(time_start, Time.new, output, result.evidence)
     end
 
-    def record_evidence(time_start, time_end, output)
+    def record_evidence(time_start, time_end, output, evidence)
       @handle.write "\\item[Execution start:] #{toLaTeX(time_start.strftime('%b %d, %Y %T.%6N'))}\n"
       @handle.write "\\item[Execution end:] #{toLaTeX(time_end.strftime('%b %d, %Y %T.%6N'))}\n"
       @handle.write "\\item[Test Result:] #{toLaTeX(@test_result)}\n"
-      evidence = @decoratee.runtime_evidence || @decoratee.evidence
       write_evidence(evidence)
       @handle.write "\\end{description}\n"
       @handle.write "\\begin{lstlisting}[numbers=left]\n"
@@ -88,20 +76,6 @@ module Amber
       @handle.write "\\item[#{label}:]\n\\begin{lstlisting}[numbers=none]\n"
       formatted = value.to_yaml.lines.map { |line| toLaTeX(line.chomp) }.join("\n")
       @handle.write "#{formatted}\n\\end{lstlisting}\n"
-    end
-
-    # ---------------------------------------------------------------------- }}}
-    # {{{ check_status
-
-    def check_status(stdout, stderr, status)
-      if status.success?
-        @test_result = 'PASS'
-        output = stdout
-      else
-        @test_result = 'FAIL'
-        output = "#{stderr}\n#{stdout}\n"
-      end
-      [@test_result, output]
     end
 
     # ---------------------------------------------------------------------- }}}

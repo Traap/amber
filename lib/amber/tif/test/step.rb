@@ -85,14 +85,8 @@ module Amber
       @last_result
     end
 
-    # Runs a command through the adapter API while preserving the legacy tuple
-    # consumed by the existing LaTeX and ASCII writers.
     def run_command
-      result = run_result
-      return web_result_tuple(result) if @adapter_type == 'web'
-
-      process_status = result.metadata[:process_status]
-      [result.stdout, result.stderr, process_status]
+      run_result
     end
 
     def description
@@ -111,12 +105,6 @@ module Amber
       return if adapter_registry.registered?(:command)
 
       adapter_registry.register(:command, Amber::Execution::CommandAdapter.new)
-    end
-
-    def web_result_tuple(result)
-      stderr = result.stderr
-      stderr = result.error.message if stderr.empty? && result.error
-      [result.stdout, stderr, result]
     end
 
     # {{{ Set the working diectory.
