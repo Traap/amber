@@ -32,9 +32,9 @@ module Amber
   class WriterFactory
     # {{{ get_test_plan
 
-    def self.get_test_plan(filename, data, options)
-      decoratee = TestPlan.new(filename, data, options)
-      if options.writer == 'LaTeX'
+    def self.get_test_plan(filename, data, run)
+      decoratee = TestPlan.new(filename, data, run)
+      if run.options.writer == 'LaTeX'
         LaTeXTestPlan.new(decoratee)
       else
         AsciiTestPlan.new(decoratee)
@@ -44,9 +44,9 @@ module Amber
     # ---------------------------------------------------------------------- }}}
     # {{{ get_test_suite
 
-    def self.get_test_suite(filename, data, options)
-      decoratee = TestSuite.new(filename, data, options)
-      if options.writer == 'LaTeX'
+    def self.get_test_suite(filename, data, run)
+      decoratee = TestSuite.new(filename, data, run)
+      if run.options.writer == 'LaTeX'
         LaTeXTestSuite.new(decoratee)
       else
         AsciiTestSuite.new(decoratee)
@@ -56,9 +56,9 @@ module Amber
     # ---------------------------------------------------------------------- }}}
     # {{{ get_test_case
 
-    def self.get_test_case(filename, data, options)
-      decoratee = TestCase.new(filename, data, options)
-      if options.writer == 'LaTeX'
+    def self.get_test_case(filename, data, run)
+      decoratee = TestCase.new(filename, data, run)
+      if run.options.writer == 'LaTeX'
         LaTeXTestCase.new(decoratee)
       else
         AsciiTestCase.new(decoratee)
@@ -68,9 +68,9 @@ module Amber
     # ---------------------------------------------------------------------- }}}
     # {{{ get_test_step
 
-    def self.get_test_step(filename, data, options, step, nbr, workingdir)
-      decoratee = TestStep.new(filename, data, options, step, nbr, workingdir)
-      if options.writer == 'LaTeX'
+    def self.get_test_step(filename, data, run, step, nbr, workingdir)
+      decoratee = TestStep.new(filename, data, run, step, nbr, workingdir)
+      if run.options.writer == 'LaTeX'
         LaTeXTestStep.new(decoratee)
       else
         AsciiTestStep.new(decoratee)

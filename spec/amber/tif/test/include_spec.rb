@@ -6,7 +6,7 @@ require 'amber'
 
 # -------------------------------------------------------------------------- }}}
 def include_file
-  Amber::Include.new({}, Amber::Options.new)
+  Amber::Include.new({}, Amber::Run.new)
 end
 
 describe 'Test Input Factory Include files' do

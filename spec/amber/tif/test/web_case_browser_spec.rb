@@ -19,9 +19,7 @@ RSpec.describe Amber::TestCase, browser: true do
   end
 
   it 'executes a YAML-shaped web case against a local fixture' do
-    options = Amber::Options.new
-    options.data[:dryrun] = false
-    options.browser_factory = Amber::Execution::BrowserFactory.new
+    run = executing_run
     target = 'data:text/html,<title>Amber local web fixture</title><h1 id="heading">Amber</h1>'
 
     Dir.mktmpdir('amber-web') do
@@ -37,7 +35,7 @@ RSpec.describe Amber::TestCase, browser: true do
             { 'type' => 'web', 'action' => 'screenshot' }
           ]
         },
-        options
+        run
       )
 
       results = test_case.run_command
@@ -54,9 +52,7 @@ RSpec.describe Amber::TestCase, browser: true do
   end
 
   it 'captures a local download and browser PDF as evidence' do
-    options = Amber::Options.new
-    options.data[:dryrun] = false
-    options.browser_factory = Amber::Execution::BrowserFactory.new
+    run = executing_run
     target = 'data:text/html,<title>Amber evidence fixture</title><a id="download" href="data:text/plain,Amber%20fixture" download="fixture.txt">Download</a>'
 
     Dir.mktmpdir('amber-web-evidence') do
@@ -73,7 +69,7 @@ RSpec.describe Amber::TestCase, browser: true do
               'parameters' => { 'path' => 'page.pdf' } }
           ]
         },
-        options
+        run
       )
 
       results = test_case.run_command
@@ -90,10 +86,7 @@ RSpec.describe Amber::TestCase, browser: true do
   end
 
   it 'validates translated OCR text through an injected engine' do
-    options = Amber::Options.new
-    options.data[:dryrun] = false
-    options.browser_factory = Amber::Execution::BrowserFactory.new
-    options.ocr_engine = instance_double('ocr_engine', extract: 'Bonjour fixture')
+    run = executing_run(ocr_engine: instance_double('ocr_engine', extract: 'Bonjour fixture'))
     target = 'data:text/html,<title>Amber OCR fixture</title><p>Bonjour fixture</p>'
 
     Dir.mktmpdir('amber-web-ocr') do
@@ -113,7 +106,7 @@ RSpec.describe Amber::TestCase, browser: true do
               } }
           ]
         },
-        options
+        run
       )
 
       results = test_case.run_command
@@ -123,6 +116,12 @@ RSpec.describe Amber::TestCase, browser: true do
       expect(results.last.evidence.last[:type]).to eq(:ocr)
       expect(results.last.evidence.last[:metadata][:language]).to eq('fr')
     end
+  end
+
+  def executing_run(**services)
+    options = Amber::Options.new
+    options.data[:dryrun] = false
+    Amber::Run.new(options, browser_factory: Amber::Execution::BrowserFactory.new, **services)
   end
 end
 # rubocop:enable Metrics/BlockLength -- keeps the local web fixture readable

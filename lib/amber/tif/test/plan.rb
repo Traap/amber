@@ -5,8 +5,8 @@ require 'amber/tif/test'
 module Amber
   # A test plan can contain one or more test suites.
   class TestPlan < Test
-    def initialize(filename, data, options)
-      super('Test Plan', filename, data, options)
+    def initialize(filename, data, run)
+      super('Test Plan', filename, data, run)
     end
 
     def run_command; end

@@ -33,19 +33,20 @@ module Amber
     # {{{ Attributes
 
     attr_reader :command, :data, :filename, :name, :options, :purpose,
-                :requirement, :type
+                :requirement, :run, :type
 
     # ---------------------------------------------------------------------- }}}
     # {{{ initialize
 
-    def initialize(type, filename, data, options)
+    def initialize(type, filename, data, run)
+      @run = run
+      @options = run.options
       @command = nil
       @data = data
       @filename = filename
-      @name = Amber::Substitute.strings(@filename, options, data['name'])
-      @options = options
-      @purpose = Amber::Substitute.strings(@filename, options, data['purpose'])
-      @requirement = Amber::Substitute.strings(@filename, options, data['requirement'])
+      @name = Amber::Substitute.strings(@filename, @options, data['name'])
+      @purpose = Amber::Substitute.strings(@filename, @options, data['purpose'])
+      @requirement = Amber::Substitute.strings(@filename, @options, data['requirement'])
       @type = type
     end
 
@@ -55,7 +56,7 @@ module Amber
     def process
       setup
       echo_to_sysout
-      run_command         if @options.run?
+      run_command         if @run.mode != :dry_run
       record_requirements if @options.log_requirement?
       teardown
     end

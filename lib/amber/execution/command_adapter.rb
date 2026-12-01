@@ -9,7 +9,7 @@ module Amber
     # rubocop:disable Metrics/MethodLength -- preserves the adapter lifecycle in one method
     class CommandAdapter
       def execute(step, _context = nil)
-        return Result.new(status: :skipped) unless step.options.run?
+        return Result.new(status: :skipped) if step.run.mode == :dry_run
 
         started_at = Time.now
         stdout, stderr, process_status = Amber::TestEvidence.run_from_temp_directory(

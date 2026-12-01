@@ -23,8 +23,9 @@ module Amber
   class Workflow
     # {{{ initializ
 
-    def initialize(options)
-      @options = options
+    def initialize(options, run: nil)
+      @run = run || Amber::Run.new(options)
+      @options = @run.options
       @yaml_file = nil
       @filename = nil
     end
@@ -33,16 +34,14 @@ module Amber
     # {{{ orchestrate
 
     def orchestrate
-      @options.web_session_pool = Amber::Execution::WebSessionPool.new(
-        browser_factory: @options.browser_factory || Amber::Execution::BrowserFactory.new
-      )
+      open_session_pool
       @options.data[:files].each do |f|
         parse_yaml_file f
         @test.each(&:process)
       end
     ensure
-      @options.web_session_pool&.close
-      @options.web_session_pool = nil
+      @run.web_session_pool&.close
+      @run.web_session_pool = nil
     end
 
     # ---------------------------------------------------------------------- }}}
@@ -109,21 +108,21 @@ module Amber
     # {{{ get_test_plan
 
     def get_test_plan(value)
-      Amber::WriterFactory.get_test_plan(@filename, value, @options)
+      Amber::WriterFactory.get_test_plan(@filename, value, @run)
     end
 
     # ---------------------------------------------------------------------- }}}
     # {{{ get_test_suite
 
     def get_test_suite(value)
-      Amber::WriterFactory.get_test_suite(@filename, value, @options)
+      Amber::WriterFactory.get_test_suite(@filename, value, @run)
     end
 
     # ---------------------------------------------------------------------- }}}
     # {{{ get_test_case
 
     def get_test_case(value)
-      Amber::WriterFactory.get_test_case(@filename, value, @options)
+      Amber::WriterFactory.get_test_case(@filename, value, @run)
     end
 
     # ---------------------------------------------------------------------- }}}
@@ -131,10 +130,21 @@ module Amber
 
     def get_include(value)
       value.each do |node|
-        @test << Include.new(node, @options)
+        @test << Include.new(node, @run)
       end
     end
 
     # ---------------------------------------------------------------------- }}}
+
+    private
+
+    def open_session_pool
+      return if @run.web_session_pool
+
+      @run.browser_factory ||= Amber::Execution::BrowserFactory.new
+      @run.web_session_pool = Amber::Execution::WebSessionPool.new(
+        browser_factory: @run.browser_factory
+      )
+    end
   end
 end

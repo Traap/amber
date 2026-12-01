@@ -70,12 +70,15 @@ describe 'Amber CLO Default' do
       expect(@options.parser).to eq(nil)
     end
 
-    it 'run? is false.' do
-      expect(@options.run?).to be(false)
-    end
-
     it 'simulate? is false.' do
       expect(@options.simulate?).to be(false)
+    end
+
+    it 'does not carry runtime services' do
+      expect(Amber::Options.instance_methods(false)).not_to include(
+        :adapter_registry, :browser_factory, :web_adapter_factory,
+        :web_session_pool, :ocr_engine, :navigation_adapter, :run?
+      )
     end
 
     it 'test_case is nil.' do

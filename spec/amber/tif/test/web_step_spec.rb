@@ -2,8 +2,8 @@
 
 # rubocop:disable Metrics/BlockLength -- keeps the YAML dispatch fixture readable
 RSpec.describe Amber::TestStep do
-  let(:options) { web_options }
-  let(:step) { described_class.new('factory/case/web/web.yaml', {}, options, web_data, 1, nil) }
+  let(:run) { web_run }
+  let(:step) { described_class.new('factory/case/web/web.yaml', {}, run, web_data, 1, nil) }
 
   it 'exposes YAML web action data and selects the web adapter' do
     expect(step.adapter_type).to eq('web')
@@ -13,15 +13,17 @@ RSpec.describe Amber::TestStep do
     expect(step.run_result).to be_passed
   end
 
-  def web_options
+  def web_run
     options = Amber::Options.new
-    options.adapter_registry = Amber::Execution::AdapterRegistry.new(
-      web: Amber::Execution::WebAdapter.new(
-        navigate: proc { |_step, _context| Amber::Execution::Result.new(status: :passed) }
+    options.data[:dryrun] = false
+    Amber::Run.new(
+      options,
+      adapter_registry: Amber::Execution::AdapterRegistry.new(
+        web: Amber::Execution::WebAdapter.new(
+          navigate: proc { |_step, _context| Amber::Execution::Result.new(status: :passed) }
+        )
       )
     )
-    options.data[:dryrun] = false
-    options
   end
 
   def web_data

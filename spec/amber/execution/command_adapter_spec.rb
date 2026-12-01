@@ -2,10 +2,11 @@
 
 RSpec.describe Amber::Execution::CommandAdapter do
   let(:options) { Amber::Options.new }
+  let(:run) { Amber::Run.new(options) }
   let(:step) do
     instance_double(
       Amber::TestStep,
-      options: options,
+      run: run,
       command: 'echo hello',
       workingdir: '/tmp'
     )
@@ -13,10 +14,10 @@ RSpec.describe Amber::Execution::CommandAdapter do
   let(:status) { instance_double(Process::Status, success?: true) }
 
   it 'returns a normalized passed result for a successful command' do
+    options.data[:dryrun] = false
     allow(Amber::TestEvidence).to receive(:run_from_temp_directory)
       .with('echo hello', '/tmp')
       .and_return(["hello\n", '', status])
-    allow(options).to receive(:run?).and_return(true)
 
     result = described_class.new.execute(step)
 
@@ -25,9 +26,7 @@ RSpec.describe Amber::Execution::CommandAdapter do
     expect(result.metadata[:process_status]).to eq(status)
   end
 
-  it 'returns skipped when the workflow is in dry-run mode' do
-    allow(options).to receive(:run?).and_return(false)
-
+  it 'returns skipped when the run is a dry run' do
     result = described_class.new.execute(step)
 
     expect(result).to be_skipped
