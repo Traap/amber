@@ -37,8 +37,8 @@ module Amber
 
     def step_writers
       prepare_web_steps
-      workingdir = set_working_dir
-      case_steps.each_with_index.map { |step, index| writer_for(step, index, workingdir) }
+      directory = case_directory
+      case_steps.each_with_index.map { |step, index| writer_for(step, index, directory) }
     end
 
     def writer_for(step, index, workingdir)
@@ -179,11 +179,14 @@ module Amber
       resolver.resolve(File.join(web_definition.input_root, input.to_s)) if input
     end
 
-    def set_working_dir
-      workingdir = @data['workingdir']
-      workingdir += '/..' if @options.language?
-      workingdir += '/..' if @options.browser?
-      workingdir
+    def case_directory
+      File.dirname(located_case_file)
+    end
+
+    def located_case_file
+      path = @filename.to_s
+      path = File.join(@options.report_dir, path) if @options.report_dir && !Pathname.new(path).absolute?
+      File.expand_path(path)
     end
   end
 end

@@ -5,6 +5,28 @@
 require 'amber'
 
 # -------------------------------------------------------------------------- }}}
+describe 'command directory' do
+  it 'runs in the given directory and leaves the process directory unchanged' do
+    pwd = Dir.pwd
+
+    Dir.mktmpdir do |dir|
+      stdout, _stderr, status = Amber::TestEvidence.run_from_temp_directory('pwd', dir)
+
+      expect(status).to be_success
+      expect(File.realpath(stdout.strip)).to eq(File.realpath(dir))
+    end
+    expect(Dir.pwd).to eq(pwd)
+  end
+
+  it 'leaves the process directory unchanged when the command cannot start' do
+    pwd = Dir.pwd
+
+    expect { Amber::TestEvidence.run_from_temp_directory('amber-missing-command-xyz', Dir.tmpdir) }
+      .to raise_error(Errno::ENOENT)
+    expect(Dir.pwd).to eq(pwd)
+  end
+end
+
 # {{{ These RSpec tests demonstrate TestEvidence operates correctly.
 
 # rubocop:disable Metrics/BlockLength -- keeps evidence path coverage together
