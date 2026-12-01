@@ -2,6 +2,7 @@
 
 require 'fileutils'
 require 'base64'
+require 'amber/execution/action_step'
 require 'amber/execution/result'
 require 'amber/execution/evidence_naming'
 
@@ -75,18 +76,13 @@ module Amber
         passed
       end
 
-      # rubocop:disable Metrics/AbcSize, Metrics/MethodLength -- executes a logical step
       def group(step, context)
         actions = parameter(step, :actions)
         raise ArgumentError, 'Grouped web step requires parameters.actions' unless actions.is_a?(Array)
 
         evidence = []
         actions.each do |action|
-          nested = ActionStep.new(
-            action: action.fetch('action'), target: action['target'],
-            parameters: action.fetch('parameters', {})
-          )
-          result = execute_nested(nested, context)
+          result = execute_nested(Amber::Execution::ActionStep.from_hash(action), context)
           return result if result.failed?
 
           evidence.concat(result.evidence)
@@ -96,7 +92,6 @@ module Amber
 
         passed(evidence: evidence)
       end
-      # rubocop:enable Metrics/AbcSize, Metrics/MethodLength -- executes a logical step
 
       def assert(step, _context)
         condition = parameter(step, :condition) || 'visible'
@@ -129,8 +124,6 @@ module Amber
       end
 
       private
-
-      ActionStep = Struct.new(:action, :target, :parameters, keyword_init: true)
 
       def browser
         @session.browser || raise(ArgumentError, 'Web session is not started')
@@ -165,7 +158,7 @@ module Amber
       end
 
       def parameter(step, name)
-        step.parameters[name.to_s] || step.parameters[name.to_sym]
+        step.parameters[name.to_sym]
       end
 
       def evidence_path(step, label)

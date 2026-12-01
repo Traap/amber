@@ -78,7 +78,7 @@ RSpec.describe Amber::TestCase do
     test_case.run_command
 
     expect(adapter).to have_received(:execute).with(
-      an_object_having_attributes(parameters: { 'value' => '2026-09-20' }), anything
+      an_object_having_attributes(parameters: { value: '2026-09-20' }), anything
     )
   end
 
@@ -97,7 +97,7 @@ RSpec.describe Amber::TestCase do
 
     expect(adapter).to have_received(:execute).with(
       an_object_having_attributes(
-        parameters: { 'values' => { 'start-date' => '2026-09-20', 'end-date' => '2026-09-21' } }
+        parameters: { values: { 'start-date' => '2026-09-20', 'end-date' => '2026-09-21' } }
       ), anything
     )
   end
@@ -128,12 +128,12 @@ RSpec.describe Amber::TestCase do
         action: 'group',
         target: nil,
         parameters: hash_including(
-          'record' => 'screenshot',
-          'actions' => include(
-            hash_including('action' => 'navigate', 'target' => 'fixture://date-range'),
+          record: 'screenshot',
+          actions: include(
+            hash_including(action: 'navigate', target: 'fixture://date-range'),
             hash_including(
-              'action' => 'fill',
-              'parameters' => { 'values' => { 'start-date' => '2026-09-20', 'end-date' => '2026-09-21' } }
+              action: 'fill',
+              parameters: { values: { 'start-date' => '2026-09-20', 'end-date' => '2026-09-21' } }
             )
           )
         )
@@ -145,11 +145,16 @@ RSpec.describe Amber::TestCase do
     options.data[:simulate] = true
     run.browser_factory = browser_factory
     run.web_adapter_factory = proc { raise 'adapter must not be created' }
+    simulated = described_class.new('factory/case/web/simulated.yaml', data, run)
 
-    results = test_case.run_command
+    results = simulated.run_command
+    log = Amber::TestEvidence.get_test_case_log(simulated.filename, 1, options)
+    status = log.sub(Amber::TestEvidence::STEP_LOG, Amber::TestEvidence::STEP_STATUS)
 
     expect(results).to all(be_skipped)
     expect(browser_factory).not_to have_received(:start)
+    expect(File.read(log)).to include('FAIL')
+    expect(File.read(status)).to eq('FAIL')
   end
 end
 # rubocop:enable Metrics/BlockLength -- keeps web case fixtures readable

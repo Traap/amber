@@ -32,7 +32,7 @@ module Amber
       private
 
       def parameter(step, name)
-        step.parameters[name.to_s] || step.parameters[name.to_sym]
+        step.parameters[name.to_sym]
       end
 
       def extract_text(path, language)

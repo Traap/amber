@@ -25,13 +25,85 @@ module Amber
         @configuration = configuration.transform_keys(&:to_sym).freeze
         @target = target
         @input = input.dup.freeze
-        @steps = steps.map(&:dup).freeze
         @navigation_file = navigation_file
         @input_root = input_root
+        @steps = resolve_steps(steps).freeze
         validate!
       end
 
       private
+
+      def resolve_steps(raw_steps)
+        raw_steps.each_with_index.map do |step, index|
+          resolve_step(symbolize_mapping(step), index.zero?)
+        end
+      end
+
+      def resolve_step(step, first)
+        return resolve_group(step, first) if step[:actions]
+
+        resolve_action(step, @input)
+      end
+
+      def resolve_group(step, first)
+        input = group_input(step)
+        actions = step.fetch(:actions).map { |action| resolve_action(action, input) }
+        actions.unshift(action: 'navigate', target: @target) if first && @target
+        step.merge(action: 'group', parameters: group_parameters(step, actions))
+      end
+
+      def group_input(step)
+        input = step.fetch(:input, {})
+        raise ArgumentError, 'Grouped web step input must be a mapping' unless input.is_a?(Hash)
+
+        input
+      end
+
+      def group_parameters(step, actions)
+        (step[:parameters] || {}).merge(actions: actions, record: step[:record])
+      end
+
+      def resolve_action(step, input)
+        parameters = step[:parameters] || {}
+        return fill_step(step, parameters, input) if step[:action].to_s == 'fill'
+        return input_step(step, parameters, input) if step[:action].to_s == 'input'
+
+        step
+      end
+
+      def fill_step(step, parameters, input)
+        return step if parameters.key?(:values)
+
+        step.merge(parameters: parameters.merge(values: input))
+      end
+
+      def input_step(step, parameters, input)
+        return step if parameters.key?(:value)
+
+        target = step[:target].to_s
+        raise ArgumentError, "Web input is not defined for target: #{target}" unless input.key?(target)
+
+        step.merge(parameters: parameters.merge(value: input.fetch(target)))
+      end
+
+      def symbolize_mapping(mapping)
+        mapping.to_h { |key, value| [key.to_sym, symbolize_child(key, value)] }
+      end
+
+      def symbolize_child(key, value)
+        case key.to_s
+        when 'parameters' then symbolize_parameters(value || {})
+        when 'actions' then Array(value).map { |action| symbolize_mapping(action) }
+        else value
+        end
+      end
+
+      def symbolize_parameters(parameters)
+        parameters.to_h do |key, value|
+          child = key.to_s == 'actions' ? value.map { |action| symbolize_mapping(action) } : value
+          [key.to_sym, child]
+        end
+      end
 
       def validate!
         raise ArgumentError, 'Web case browser must not be empty' if @browser.empty?
