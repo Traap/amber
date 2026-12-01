@@ -124,37 +124,22 @@ module Amber
       adapter_registry.register(:command, Amber::Execution::CommandAdapter.new)
     end
 
-    # {{{ Set the working diectory.
+    # A step override wins. Otherwise the case override wins. Both are relative
+    # to the case file's directory. The string "nil" is not a sentinel.
+    def set_working_dir(step, case_directory)
+      override = directory_override(step)
+      return case_directory.to_s if override.nil?
 
-    # rubocop:disable Metrics/MethodLength -- legacy working-directory rules
-    def set_working_dir(step, workingdir)
-      wd = field(step, :workingdir)
-      wd = Amber::Substitute.expand_path(wd) unless wd.nil?
-
-      tmp = TestEvidence.assemble_temp_root(@options)
-
-      # This step will use the working directory define at test case level.
-      wdir = if wd.nil?
-               if workingdir.nil?
-                 tmp
-               else
-                 tmp + File::SEPARATOR + workingdir
-               end
-
-             # This step will nullify the working directory defined at the steps
-             # level.
-             elsif wd == 'nil'
-               tmp
-
-             # This step will use the working directory defined at the step
-             # level.
-             else
-               tmp + File::SEPARATOR + wd
-             end
-
-      wdir.strip
+      File.expand_path(override, case_directory.to_s)
     end
-    # rubocop:enable Metrics/MethodLength -- legacy working-directory rules
+
+    def directory_override(step)
+      override = field(step, :workingdir)
+      override = @data['workingdir'] if override.nil? || override.to_s.empty?
+      return if override.nil? || override.to_s.empty?
+
+      override.to_s
+    end
 
     # ---------------------------------------------------------------------- }}}
   end

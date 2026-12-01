@@ -7,8 +7,6 @@ case:
 
   requirement: AMBER-IUR-004 and AMBER-IUR-005
 
-  workingdir: ../../..
-
   steps:
     - confirm: >
         Amber properly substitutes the {language-code} keyword for all supported

@@ -213,12 +213,10 @@ module Amber
     # {{{ run_from_temp_directory
 
     def self.run_from_temp_directory(command, workingdir)
-      pwd = Dir.getwd
-      TestEvidence.create_directory_when_needed workingdir
-      Dir.chdir workingdir
-      stdout, stderr, status = Open3.capture3 command
-      Dir.chdir pwd
-      [stdout, stderr, status]
+      return Open3.capture3(command) if workingdir.to_s.empty?
+
+      TestEvidence.create_directory_when_needed(workingdir)
+      Open3.capture3(command, chdir: workingdir)
     end
 
     # ---------------------------------------------------------------------- }}}

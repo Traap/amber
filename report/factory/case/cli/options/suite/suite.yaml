@@ -7,8 +7,6 @@ case:
 
   requirement: AMBER-IUR-001, AMBER-IUR-002 and AMBER-IUR-003
 
-  workingdir: ../../..
-
   steps:
     - confirm: >
         Amber properly consumes the command line argument --suite. 
