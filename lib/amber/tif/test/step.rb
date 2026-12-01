@@ -20,11 +20,11 @@ module Amber
       super('Test Step', filename, data, run)
 
       @step_data = step.dup.freeze
-      @adapter_type = (step['type'] || 'command').to_s
-      @action = step['action']
-      @target = step['target']
-      @parameters = (step['parameters'] || {}).dup.freeze
-      @input = step['input']
+      @adapter_type = (field(step, :type) || 'command').to_s
+      @action = field(step, :action)
+      @target = field(step, :target)
+      @parameters = (field(step, :parameters) || {}).dup.freeze
+      @input = field(step, :input)
       register_default_adapters
       define_expectation(@options, step, number)
       define_command(@options, step, workingdir) if @adapter_type == 'command'
@@ -35,9 +35,9 @@ module Amber
 
     def define_expectation(options, step, number)
       @number      = number
-      @confirm     = Amber::Substitute.strings(@filename, options, step['confirm'])
-      @expectation = Amber::Substitute.strings(@filename, options, step['expectation'])
-      @evidence    = Amber::Substitute.strings(@filename, options, step['evidence'])
+      @confirm     = Amber::Substitute.strings(@filename, options, field(step, :confirm))
+      @expectation = Amber::Substitute.strings(@filename, options, field(step, :expectation))
+      @evidence    = Amber::Substitute.strings(@filename, options, field(step, :evidence))
     end
 
     # ---------------------------------------------------------------------- }}}
@@ -47,11 +47,11 @@ module Amber
       @workingdir = set_working_dir(step, workingdir)
 
       command = Amber::Substitute.expand_path(
-        Amber::Substitute.strings(@filename, options, step['command'])
+        Amber::Substitute.strings(@filename, options, field(step, :command))
       )
 
       argument = Amber::Substitute.expand_path(
-        Amber::Substitute.strings(@filename, options, step['argument'])
+        Amber::Substitute.strings(@filename, options, field(step, :argument))
       )
 
       echo = 'echo ' if @run.mode == :simulate
@@ -64,7 +64,7 @@ module Amber
     # {{{ use_sudo
 
     def use_sudo(step)
-      return unless step['sudo']
+      return unless field(step, :sudo)
 
       if %w[cygwin mingw32].include?(RbConfig::CONFIG['host_os'])
         nil
@@ -79,8 +79,11 @@ module Amber
 
     # Returns the normalized result from the YAML-selected adapter.
     def run_result
-      adapter = @execution_adapter || adapter_registry.fetch(@adapter_type)
-      @last_result = adapter.execute(self, self)
+      @last_result = if web_simulation?
+                       Amber::Execution::Result.new(status: :skipped)
+                     else
+                       selected_adapter.execute(self, self)
+                     end
       @runtime_evidence = @last_result.evidence
       @last_result
     end
@@ -97,6 +100,20 @@ module Amber
 
     private
 
+    def web_simulation?
+      @adapter_type == 'web' && @run.mode == :simulate
+    end
+
+    def selected_adapter
+      @execution_adapter || adapter_registry.fetch(@adapter_type)
+    end
+
+    def field(step, key)
+      return step[key.to_s] if step.key?(key.to_s)
+
+      step[key.to_sym]
+    end
+
     def adapter_registry
       @run.adapter_registry ||= Amber::Execution::AdapterRegistry.new
     end
@@ -111,7 +128,7 @@ module Amber
 
     # rubocop:disable Metrics/MethodLength -- legacy working-directory rules
     def set_working_dir(step, workingdir)
-      wd = step['workingdir']
+      wd = field(step, :workingdir)
       wd = Amber::Substitute.expand_path(wd) unless wd.nil?
 
       tmp = TestEvidence.assemble_temp_root(@options)

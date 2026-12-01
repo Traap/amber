@@ -30,7 +30,7 @@ RSpec.describe Amber::Execution::Navigation do
       action_adapter: instance_double('action adapter'),
       navigation_adapter: adapter
     )
-    step = Struct.new(:target, :parameters).new('page', { 'from' => 'start', 'input' => 'query.yaml' })
+    step = Struct.new(:target, :parameters).new('page', { from: 'start', input: 'query.yaml' })
     context = instance_double('context', navigation_input: { 'query' => 'Amber' })
 
     expect(runner.execute(step, context)).to be_passed

@@ -17,11 +17,12 @@ module Amber
     # ---------------------------------------------------------------------- }}}
     # {{{ initialize
 
-    def initialize(decoratee, macro)
+    def initialize(decoratee, macro = nil, outline_level: nil)
       super(decoratee.type, decoratee.filename, decoratee.data, decoratee.run)
-      @macro       = macro
-      @decoratee   = decoratee
-      @handle      = nil
+      @macro         = macro
+      @outline_level = outline_level
+      @decoratee     = decoratee
+      @handle        = nil
       apply_decoratee
     end
 
@@ -51,11 +52,11 @@ module Amber
     # ---------------------------------------------------------------------- }}}
     # {{{ echo_to_sysout
 
-    def echo_to_sysout(outline_level)
+    def echo_to_sysout
       @decoratee.echo_to_sysout
 
       name = "#{@decoratee.type}: #{@decoratee.name}"
-      @handle.write "\\#{outline_level}{#{name}}\n"
+      @handle.write "\\#{@outline_level}{#{name}}\n"
       @handle.write "\\begin{description}[align=right,leftmargin=3.2cm,labelindent=3.0cm]\n"
       @handle.write "\\item[Purpose:] #{toLaTeX(@decoratee.purpose)}\n"
       @handle.write "\\item[Requirement:] #{toLaTeX(@decoratee.requirement)}\n" unless @decoratee.requirement.nil?

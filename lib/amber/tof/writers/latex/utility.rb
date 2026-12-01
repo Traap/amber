@@ -21,6 +21,7 @@
 # -------------------------------------------------------------------------- }}}
 # {{{ Required files.
 
+require 'fileutils'
 require 'amber/cli/language'
 require 'amber/cli/options'
 require 'amber/tof/writers/latex/test'
@@ -29,33 +30,15 @@ require 'amber/tof/writers/latex/test'
 
 module Amber
   module LaTeXUtility
-    # {{{ get_plan_macro
+    PREFIX = { plan: '\\tpo', suite: '\\tso', case: '\\tco' }.freeze
 
-    def self.get_plan_macro(decoratee)
-      # Return a string as a LaTeX macro.
-      "\\tpo\
-        #{LaTeXUtility.append_browser_and_language(decoratee)}\
-        #{LaTeXUtility.append_filename(decoratee)}".gsub!(' ', '')
-    end
-
-    # ---------------------------------------------------------------------- }}}
-    # {{{ get_suite_macro
-
-    def self.get_suite_macro(decoratee)
-      # Return a string as a LaTeX macro.
-      "\\tso\
-        #{LaTeXUtility.append_browser_and_language(decoratee)}\
-        #{LaTeXUtility.append_filename(decoratee)}".gsub!(' ', '')
-    end
-
-    # ---------------------------------------------------------------------- }}}
-    # {{{ get_case_macro
-
-    def self.get_case_macro(decoratee)
-      # Return a string as a LaTeX macro.
-      "\\tco\
-        #{LaTeXUtility.append_browser_and_language(decoratee)}\
-        #{LaTeXUtility.append_filename(decoratee)}".gsub!(' ', '')
+    # One macro for a plan, suite, or case. The kind selects the prefix.
+    def self.macro(kind, decoratee)
+      "\
+        #{PREFIX.fetch(kind)}\
+        #{append_browser_and_language(decoratee)}\
+        #{append_filename(decoratee)}\
+      ".gsub!(' ', '')
     end
 
     # ---------------------------------------------------------------------- }}}

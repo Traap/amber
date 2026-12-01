@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'amber/execution/action_step'
 require 'amber/execution/result'
 
 require 'yaml'
@@ -73,15 +74,12 @@ module Amber
 
     # Executes a teleport route using either an injected adapter or web actions.
     class NavigationRunner
-      Step = Struct.new(:action, :target, :parameters, keyword_init: true)
-
       def initialize(navigation:, action_adapter:, navigation_adapter: nil)
         @navigation = navigation
         @action_adapter = action_adapter
         @navigation_adapter = navigation_adapter
       end
 
-      # rubocop:disable Metrics/AbcSize, Metrics/MethodLength -- keeps route execution together
       def execute(step, context)
         route = @navigation.route(
           from: parameter(step, :from),
@@ -91,19 +89,14 @@ module Amber
         return injected(route, input, context) if @navigation_adapter
 
         route.steps.map do |route_step|
-          action_step = Step.new(
-            action: route_step['action'], target: route_step['target'],
-            parameters: route_step['parameters'] || {}
-          )
-          @action_adapter.execute(action_step, context)
+          @action_adapter.execute(ActionStep.from_hash(route_step), context)
         end.reverse.find(&:failed?) || Result.new(status: :passed)
       end
-      # rubocop:enable Metrics/AbcSize, Metrics/MethodLength
 
       private
 
       def parameter(step, name)
-        step.parameters[name.to_s] || step.parameters[name.to_sym]
+        step.parameters[name.to_sym]
       end
 
       def injected(route, input, context)

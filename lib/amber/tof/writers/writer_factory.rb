@@ -7,15 +7,12 @@ require 'amber/tif/test/plan'
 require 'amber/tif/test/step'
 require 'amber/tif/test/suite'
 
-require 'amber/tof/writers/ascii/test/case'
-require 'amber/tof/writers/ascii/test/plan'
+require 'amber/tof/writers/ascii/test'
 require 'amber/tof/writers/ascii/test/step'
-require 'amber/tof/writers/ascii/test/suite'
 
-require 'amber/tof/writers/latex/test/case'
-require 'amber/tof/writers/latex/test/plan'
+require 'amber/tof/writers/latex/test'
 require 'amber/tof/writers/latex/test/step'
-require 'amber/tof/writers/latex/test/suite'
+require 'amber/tof/writers/latex/utility'
 
 require 'amber/cli/environment'
 require 'amber/tof/writers/latex/environment'
@@ -30,39 +27,38 @@ module Amber
   #
   # ------------------------------------------------------------------------ }}}
   class WriterFactory
+    # Outline level is data. Plan, suite, and case share one reporter.
+    OUTLINE = {
+      'Test Plan' => [:plan, 'subsection'],
+      'Test Suite' => [:suite, 'subsubsection'],
+      'Test Case' => [:case, 'subsubsection']
+    }.freeze
+
     # {{{ get_test_plan
 
     def self.get_test_plan(filename, data, run)
-      decoratee = TestPlan.new(filename, data, run)
-      if run.options.writer == 'LaTeX'
-        LaTeXTestPlan.new(decoratee)
-      else
-        AsciiTestPlan.new(decoratee)
-      end
+      reporter(TestPlan.new(filename, data, run))
     end
 
     # ---------------------------------------------------------------------- }}}
     # {{{ get_test_suite
 
     def self.get_test_suite(filename, data, run)
-      decoratee = TestSuite.new(filename, data, run)
-      if run.options.writer == 'LaTeX'
-        LaTeXTestSuite.new(decoratee)
-      else
-        AsciiTestSuite.new(decoratee)
-      end
+      reporter(TestSuite.new(filename, data, run))
     end
 
     # ---------------------------------------------------------------------- }}}
     # {{{ get_test_case
 
     def self.get_test_case(filename, data, run)
-      decoratee = TestCase.new(filename, data, run)
-      if run.options.writer == 'LaTeX'
-        LaTeXTestCase.new(decoratee)
-      else
-        AsciiTestCase.new(decoratee)
-      end
+      reporter(TestCase.new(filename, data, run))
+    end
+
+    def self.reporter(decoratee)
+      return AsciiTest.new(decoratee) unless decoratee.run.options.writer == 'LaTeX'
+
+      kind, level = OUTLINE.fetch(decoratee.type)
+      LaTeXTest.new(decoratee, LaTeXUtility.macro(kind, decoratee), outline_level: level)
     end
 
     # ---------------------------------------------------------------------- }}}
