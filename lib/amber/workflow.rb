@@ -35,13 +35,19 @@ module Amber
 
     def orchestrate
       open_session_pool
-      @options.data[:files].each do |f|
-        parse_yaml_file f
-        @test.each(&:process)
-      end
+      walk(@options.data[:files])
     ensure
       @run.web_session_pool&.close
       @run.web_session_pool = nil
+    end
+
+    # Walk factory files on this run. Does not open or close the browser pool.
+    def walk(files)
+      Array(files).each do |filename|
+        parse_yaml_file(filename)
+        @test.each(&:process)
+        yield @test if block_given?
+      end
     end
 
     # ---------------------------------------------------------------------- }}}

@@ -15,15 +15,15 @@ require 'amber/tof/writers/writer_factory'
 module Amber
   # A test case is a collection of one or more test steps.
   class TestCase < Amber::Test
+    attr_reader :results
+
     def initialize(filename, data, run)
       super('Test Case', filename, data, run)
     end
 
     def run_command
       writers = step_writers
-      return record_steps(writers) unless web_execute?
-
-      run_web_writers(writers)
+      @results = web_execute? ? run_web_writers(writers) : record_steps(writers)
     end
 
     # Loads consumer-owned YAML input below the configured factory input root.
