@@ -23,10 +23,8 @@ describe 'Amber CLO Version' do
   end
 
   describe '--version' do
-    it 'has been used from the command line.' do
-      ARGV.replace ['--version']
-      Amber::CommandLineOptions.parse(ARGV)
-      expect(Amber::VERSION).to eql(@version)
+    it 'prints the version' do
+      expect(with_stdout { Amber::CommandLineOptions.parse(['--version']) }).to include(@version)
     end
   end
 

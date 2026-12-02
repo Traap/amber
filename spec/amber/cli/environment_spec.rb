@@ -22,16 +22,14 @@ describe 'Amber CLO Environment' do
 
   describe '-e' do
     it 'has been used from the command line.' do
-      ARGV.replace ['-e']
-      options = Amber::CommandLineOptions.parse(ARGV)
+      options = Amber::CommandLineOptions.parse(['-e'])
       expect(options.log_environment?).to be(true)
     end
   end
 
   describe '--environment' do
     it 'has been used from the command line.' do
-      ARGV.replace ['--log-environment']
-      options = Amber::CommandLineOptions.parse(ARGV)
+      options = Amber::CommandLineOptions.parse(['--log-environment'])
       expect(options.log_environment?).to be(true)
     end
   end

@@ -21,26 +21,22 @@ describe 'Amber CLO Writer Short' do
   end
 
   it '-wAscii has been used from the command line.' do
-    ARGV.replace ['-wAscii']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['-wAscii'])
     expect(options.writer).to eq('Ascii')
   end
 
   it '-w Ascii has been used from the command line.' do
-    ARGV.replace ['-w', 'Ascii']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['-w', 'Ascii'])
     expect(options.writer).to eq('Ascii')
   end
 
   it '-wLaTeX has been used from the command line.' do
-    ARGV.replace ['-wLaTeX']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['-wLaTeX'])
     expect(options.writer).to eq('LaTeX')
   end
 
   it '-w LaTeX has been used from the command line.' do
-    ARGV.replace ['-w', 'LaTeX']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['-w', 'LaTeX'])
     expect(options.writer).to eq('LaTeX')
   end
 end
@@ -55,26 +51,22 @@ describe 'Amber CLO Writer Long' do
   end
 
   it '--writer=Ascii has been used from the command line.' do
-    ARGV.replace ['--writer=Ascii']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['--writer=Ascii'])
     expect(options.writer).to eq('Ascii')
   end
 
   it '--writer Ascii has been used from the command line.' do
-    ARGV.replace ['--writer', 'Ascii']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['--writer', 'Ascii'])
     expect(options.writer).to eq('Ascii')
   end
 
   it '--writer=LaTeX has been used from the command line.' do
-    ARGV.replace ['--writer=LaTeX']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['--writer=LaTeX'])
     expect(options.writer).to eq('LaTeX')
   end
 
   it '--writer LaTeX has been used from the command line.' do
-    ARGV.replace ['--writer', 'LaTeX']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['--writer', 'LaTeX'])
     expect(options.writer).to eq('LaTeX')
   end
 end

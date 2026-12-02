@@ -14,8 +14,7 @@ require 'amber'
 # {{{ ${language} substitution tests.
 
 shared_examples 'Amber::Substitute.language' do |code, language_name|
-  ARGV.replace ["--language=#{code}"]
-  options = Amber::CommandLineOptions.parse(ARGV)
+  options = Amber::CommandLineOptions.parse(["--language=#{code}"])
 
   it "can substitute \${language} to #{language_name}" do
     expect(Amber::Substitute

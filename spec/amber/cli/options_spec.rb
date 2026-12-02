@@ -18,7 +18,7 @@ describe 'Amber CLO Default' do
       expect(@options.browser).to eq(Amber::Browser::DEFAULT)
     end
 
-    it 'dryrun? is false.' do
+    it 'dryrun? is true.' do
       expect(@options.dryrun?).to be(true)
     end
 

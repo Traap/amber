@@ -4,6 +4,11 @@ require 'tmpdir'
 
 # rubocop:disable Metrics/BlockLength -- keeps the local web fixture readable
 RSpec.describe Amber::TestCase, browser: true do
+  before do
+    skip 'Chrome driver is not installed' unless
+      Amber::Execution::BrowserFactory.new.driver_available?('Chrome')
+  end
+
   it 'keeps the shared header and footer on every fixture page' do
     browser = Amber::Execution::BrowserFactory.new.start('Chrome')
     fixture = File.expand_path('report/factory/config/web/page_mock.html')

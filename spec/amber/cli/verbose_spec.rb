@@ -21,16 +21,14 @@ describe 'Amber CLO Verbose' do
 
   describe '-v' do
     it 'has been used from the command line.' do
-      ARGV.replace ['-v']
-      options = Amber::CommandLineOptions.parse(ARGV)
+      options = Amber::CommandLineOptions.parse(['-v'])
       expect(options.verbose?).to be(true)
     end
   end
 
   describe '--verbose' do
     it 'has been used from the command line.' do
-      ARGV.replace ['--verbose']
-      options = Amber::CommandLineOptions.parse(ARGV)
+      options = Amber::CommandLineOptions.parse(['--verbose'])
       expect(options.verbose?).to be(true)
     end
   end
