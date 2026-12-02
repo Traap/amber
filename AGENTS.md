@@ -1,8 +1,6 @@
 # AI Instructions
 
-This checkout is under `~/soup`, so it is on the worktree roots list.
-Read `~/git/worktree/AGENTS.md` and follow it. `~/gitea` is not on
-that list.
+Read `~/git/worktree/AGENTS.md` and follow it.
 
 The branch is `issue/<number>-<lowercase-slug>`. The directory is
 `worktrees/<number>`. The tmux window is `issue#<number>`.
