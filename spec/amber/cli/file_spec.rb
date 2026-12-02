@@ -17,14 +17,13 @@ require 'amber'
 
 describe 'Amber CLO File Short' do
   it 'no -f has not been used.' do
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse([])
     expect(options.filename).to eq(nil)
     expect(options.files).to    eq(nil)
   end
 
   it '-fa.yaml has been used from the command line.' do
-    ARGV.replace ['-fa.yaml']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['-fa.yaml'])
     expect(options.filename).to eq(['a.yaml'])
     expect(options.files).to    eq(['a.yaml'])
   end
@@ -35,21 +34,19 @@ end
 
 describe 'Amber CLO File Long' do
   it '--file has not been used.' do
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse([])
     expect(options.filename).to eq(nil)
     expect(options.files).to    eq(nil)
   end
 
   it '--file=b.yaml has been used from the command line.' do
-    ARGV.replace ['--file=b.yaml']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['--file=b.yaml'])
     expect(options.filename).to eq(['b.yaml'])
     expect(options.files).to    eq(['b.yaml'])
   end
 
   it '--file c.yaml has been used from the command line.' do
-    ARGV.replace ['--file', 'c.yaml']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['--file', 'c.yaml'])
     expect(options.filename).to eq(['c.yaml'])
     expect(options.files).to    eq(['c.yaml'])
   end

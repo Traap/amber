@@ -27,15 +27,13 @@ describe 'Amber CLO Case' do
   end
 
   it '-cbar has been used from the command line.' do
-    ARGV.replace ['-cbar']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['-cbar'])
     expect(options.test_case).to eq(['factory/case/bar/bar.yaml'])
     expect(options.files).to     eq(['factory/case/bar/bar.yaml'])
   end
 
   it '-c foobar has been used from the command line.' do
-    ARGV.replace ['-c', 'foobar']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['-c', 'foobar'])
     expect(options.test_case).to eq(['factory/case/foobar/foobar.yaml'])
     expect(options.files).to     eq(['factory/case/foobar/foobar.yaml'])
   end
@@ -52,15 +50,13 @@ describe 'Amber CLO Case' do
   end
 
   it '--case=foo has been used from the command line.' do
-    ARGV.replace ['--case=foo']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['--case=foo'])
     expect(options.test_case).to eq(['factory/case/foo/foo.yaml'])
     expect(options.files).to     eq(['factory/case/foo/foo.yaml'])
   end
 
   it '--case baz has been used from the command line.' do
-    ARGV.replace ['--case', 'baz']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['--case', 'baz'])
     expect(options.test_case).to eq(['factory/case/baz/baz.yaml'])
     expect(options.files).to     eq(['factory/case/baz/baz.yaml'])
   end

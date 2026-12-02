@@ -27,15 +27,13 @@ describe 'Amber CLO Suite Short' do
   end
 
   it '-sbar has been used from the command line.' do
-    ARGV.replace ['-sbar']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['-sbar'])
     expect(options.test_suite).to eq(['factory/suite/bar/bar.yaml'])
     expect(options.files).to      eq(['factory/suite/bar/bar.yaml'])
   end
 
   it '-s foobar has been used from the command line.' do
-    ARGV.replace ['-s', 'foobar']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['-s', 'foobar'])
     expect(options.test_suite).to eq(['factory/suite/foobar/foobar.yaml'])
     expect(options.files).to      eq(['factory/suite/foobar/foobar.yaml'])
   end
@@ -52,15 +50,13 @@ describe 'Amber CLO Suite Long' do
   end
 
   it '--suite=foo has been used from the command line.' do
-    ARGV.replace ['--suite=foo']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['--suite=foo'])
     expect(options.test_suite).to eq(['factory/suite/foo/foo.yaml'])
     expect(options.files).to      eq(['factory/suite/foo/foo.yaml'])
   end
 
   it '--suite baz has been used from the command line.' do
-    ARGV.replace ['--suite', 'baz']
-    options = Amber::CommandLineOptions.parse(ARGV)
+    options = Amber::CommandLineOptions.parse(['--suite', 'baz'])
     expect(options.test_suite).to eq(['factory/suite/baz/baz.yaml'])
     expect(options.files).to      eq(['factory/suite/baz/baz.yaml'])
   end

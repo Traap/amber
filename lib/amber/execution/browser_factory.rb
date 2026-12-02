@@ -33,6 +33,13 @@ module Amber
         )
       end
 
+      def driver_available?(browser, driver_path = nil)
+        browser_name = normalize_browser(browser)
+        path = driver_path || ENV[DRIVER_ENV.fetch(browser_name)] ||
+               executable_path(DRIVER_COMMAND.fetch(browser_name))
+        !path.to_s.empty? && File.executable?(path)
+      end
+
       private
 
       def normalize_browser(browser)

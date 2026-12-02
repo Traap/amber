@@ -23,16 +23,14 @@ describe 'Amber CLO NoDryRun' do
 
   describe '-n' do
     it 'has been used from the command line.' do
-      ARGV.replace ['-n']
-      options = Amber::CommandLineOptions.parse(ARGV)
+      options = Amber::CommandLineOptions.parse(['-n'])
       expect(options.dryrun?).to be(false)
     end
   end
 
   describe '--nodryrun' do
     it 'has been used from the command line.' do
-      ARGV.replace ['--nodryrun']
-      options = Amber::CommandLineOptions.parse(ARGV)
+      options = Amber::CommandLineOptions.parse(['--nodryrun'])
       expect(options.dryrun?).to be(false)
     end
   end

@@ -20,8 +20,6 @@ require 'bundler/gem_tasks'
 require 'rspec/core/rake_task'
 require 'shellwords'
 
-ENV['AMBER_TEST_OUTPUT_DIR'] ||= File.expand_path('report/test-output', __dir__)
-
 # -------------------------------------------------------------------------- }}}
 # {{{ Customize Amber build and validate variables.
 
@@ -139,9 +137,8 @@ begin
     sh 'AMBER_BROWSER_SPECS=1 AMBER_BROWSER_ONLY=Chrome bundle exec rspec spec/amber/execution/browser_integration_spec.rb spec/amber/tif/test/web_case_browser_spec.rb'
   end
   task default: :spec
-rescue StandardError
-  puts 'RSpec is not supported on this system.'
-  exit
+rescue StandardError => e
+  abort "RSpec is not supported on this system: #{e.message}"
 end
 
 # -------------------------------------------------------------------------- }}}

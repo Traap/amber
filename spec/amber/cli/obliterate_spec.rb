@@ -22,16 +22,14 @@ describe 'Amber CLO Obliterate' do
 
   describe '-O' do
     it 'has been used from the command line.' do
-      ARGV.replace ['-O']
-      options = Amber::CommandLineOptions.parse(ARGV)
+      options = Amber::CommandLineOptions.parse(['-O'])
       expect(options.obliterate?).to be(true)
     end
   end
 
   describe '--obliterate' do
     it 'has been used from the command line.' do
-      ARGV.replace ['--obliterate']
-      options = Amber::CommandLineOptions.parse(ARGV)
+      options = Amber::CommandLineOptions.parse(['--obliterate'])
       expect(options.obliterate?).to be(true)
     end
   end
