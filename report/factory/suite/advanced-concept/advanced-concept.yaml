@@ -1,10 +1,10 @@
 suite:
-  name: ${file} 
+  name: ${file}
   purpose: >
 
     This Test Suite demonstrates a future concept that might be implemented.
     The concepts include the items below.
-    
+
     \begin{enumerate}
     \item setup-before-all are Test Steps that are run before all Test Cases.
     \item setup-before-each are Test Steps that are run before each Test Case.
@@ -30,20 +30,20 @@ suite:
 #   steps:
 #     - sudo: true
 #       command: which
-#       argument: echo 
-#     - sudo: false 
+#       argument: echo
+#     - sudo: false
 #       command: which
-#       argument: ls 
+#       argument: ls
 
 # ------------------------------------------------------------------------------
 # setup-before-each:
 #   steps:
-#     - sudo: false 
+#     - sudo: false
 #       command: which
-#       argument: grep 
-#     - sudo: false 
+#       argument: grep
+#     - sudo: false
 #       command: which
-#       argument: egrep 
+#       argument: egrep
 
 # ------------------------------------------------------------------------------
 # teardown-after-all:
@@ -53,14 +53,14 @@ suite:
 #       argument: ssh
 #     - sudo: false
 #       command: which
-#       argument: curl 
+#       argument: curl
 
 # ------------------------------------------------------------------------------
 # teardown-after-each:
 #   steps:
 #     - sudo: false
 #       command: which
-#       argument: wget 
+#       argument: wget
 #     - sudo: false
 #       command: which
 #       argument:  awk
@@ -68,9 +68,8 @@ suite:
 # ------------------------------------------------------------------------------
 includes:
   - case:
-    - name: t001 
-    - name: t002 
-    - name: t003 
-    # - name: t004 
-    - name: t005 
-    - name: t006 
+      - name: t001
+      - name: t002
+      - name: t003
+      - name: t005
+      - name: t006
