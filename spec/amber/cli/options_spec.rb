@@ -62,6 +62,10 @@ describe 'Amber CLO Default' do
       expect(@options.log_requirement?).to eq(false)
     end
 
+    it 'list_claims? is false.' do
+      expect(@options.list_claims?).to eq(false)
+    end
+
     it 'obliterate? is false.' do
       expect(@options.obliterate?).to be(false)
     end
