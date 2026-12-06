@@ -3,12 +3,33 @@
 require 'amber'
 require 'tempfile'
 
-def workflow_case(dir, name, command)
+def workflow_case(dir, name, command, requirement: nil)
   path = File.join(dir, name)
-  lines = ['case:', '  name: child', '  purpose: child case', '  steps:',
-           "    - command: '#{command}'", '      confirm: ran', '      expectation: done']
+  lines = ['case:', '  name: child', '  purpose: child case']
+  lines << "  requirement: #{requirement}" if requirement
+  lines.concat(['  steps:', "    - command: '#{command}'", '      confirm: ran', '      expectation: done'])
   File.write(path, "#{lines.join("\n")}\n")
   path
+end
+
+def write_requirements(dir, body)
+  path = File.join(dir, 'factory', 'requirement', 'requirements.yaml')
+  FileUtils.mkdir_p(File.dirname(path))
+  File.write(path, body)
+  path
+end
+
+def approved_requirement(identifier, status: 'approved')
+  <<~YAML
+    extra: ignored
+    requirements:
+      - identifier: #{identifier}
+        title: Sample
+        description: A statement.
+        kind: user_need
+        status: #{status}
+        note: ignored
+  YAML
 end
 
 def workflow_plan(dir, first, second)
@@ -52,6 +73,59 @@ describe Amber::Workflow do
         .to raise_error(ArgumentError, /unsupported key: unknown/)
     end
   end
+
+  it 'stops before the plan is walked when requirements.yaml is missing' do
+    Dir.mktmpdir do |dir|
+      marker = File.join(dir, 'ran')
+      options.data[:report_dir] = dir
+      options.data[:dryrun] = false
+      options.data[:files] = [workflow_case(dir, 'child.yaml', "touch #{marker}")]
+
+      expect { workflow.orchestrate }.to raise_error(ArgumentError, /requirements\.yaml is missing/)
+      expect(File).not_to exist(marker)
+    end
+  end
+
+  it 'stops before the plan is walked when requirements.yaml is not the document' do
+    Dir.mktmpdir do |dir|
+      marker = File.join(dir, 'ran')
+      options.data[:report_dir] = dir
+      options.data[:dryrun] = false
+      write_requirements(dir, "extra: true\n")
+      options.data[:files] = [workflow_case(dir, 'child.yaml', "touch #{marker}")]
+
+      expect { workflow.orchestrate }.to raise_error(ArgumentError, /is not the requirements document/)
+      expect(File).not_to exist(marker)
+    end
+  end
+
+  it 'walks the plan when a cited token is not in the requirements list' do
+    Dir.mktmpdir do |dir|
+      marker = File.join(dir, 'ran')
+      options.data[:report_dir] = dir
+      options.data[:dryrun] = false
+      write_requirements(dir, approved_requirement('REQ-1'))
+      options.data[:files] = [workflow_case(dir, 'child.yaml', "touch #{marker}", requirement: 'NOT-LISTED')]
+
+      workflow.orchestrate
+
+      expect(File).to exist(marker)
+    end
+  end
+
+  it 'walks the plan when the cited requirement is retired' do
+    Dir.mktmpdir do |dir|
+      marker = File.join(dir, 'ran')
+      options.data[:report_dir] = dir
+      options.data[:dryrun] = false
+      write_requirements(dir, approved_requirement('REQ-1', status: 'retired'))
+      options.data[:files] = [workflow_case(dir, 'child.yaml', "touch #{marker}", requirement: 'REQ-1')]
+
+      workflow.orchestrate
+
+      expect(File).to exist(marker)
+    end
+  end
 end
 
 describe 'included failures' do
@@ -61,6 +135,8 @@ describe 'included failures' do
   it 'runs a later include after an earlier included case fails' do
     Dir.mktmpdir do |dir|
       marker = File.join(dir, 'ran')
+      options.data[:report_dir] = dir
+      write_requirements(dir, approved_requirement('REQ-1'))
       failed = workflow_case(dir, 'failed.yaml', 'false')
       later = workflow_case(dir, 'later.yaml', "touch #{marker}")
       options.data[:files] = [workflow_plan(dir, failed, later)]

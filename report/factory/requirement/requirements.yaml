@@ -1,0 +1,50 @@
+requirements:
+  - identifier: AMBER-IUR-001
+    title: Process plans, suites, and cases
+    description: >
+      As the designer, I want to demonstrate Amber can process Test Plans,
+      Test Suites, and Test Cases so that I can produce a testing report.
+    kind: user_need
+    status: approved
+
+  - identifier: AMBER-IUR-002
+    title: Invoke an executable program
+    description: >
+      As the designer, I want to demonstrate Amber can invoke an another
+      executable program so that I can collect evidence for my test reports.
+    kind: user_need
+    status: approved
+
+  - identifier: AMBER-IUR-003
+    title: Accept command line options
+    description: >
+      As the designer, I want to demonstrate Amber can accept command line
+      options so that I can control the type of testing Amber conducts.
+    kind: user_need
+    status: approved
+
+  - identifier: AMBER-IUR-004
+    title: Support nested suites and cases
+    description: >
+      As the designer, I want to demonstrate Amber can support nested Test
+      Suites and Test Cases so that test objects can be logically organized.
+    kind: user_need
+    status: approved
+
+  - identifier: AMBER-IUR-005
+    title: Substitute keywords
+    description: >
+      As the designer, I want to demonstrate Amber can substitute keywords
+      when processing YAML files so that the maintenance of Test Plans, Test
+      Suites, and Test Cases is minimized.
+    kind: user_need
+    status: approved
+
+  - identifier: AMBER-IUR-006
+    title: Support embedded LaTeX lists
+    description: >
+      As the designer, I want to demonstrate Amber can support embedded LaTeX
+      enumerate and itemized commands so that Test Plans, Test Suites and
+      Test Cases have beautifully typeset lists.
+    kind: user_need
+    status: approved

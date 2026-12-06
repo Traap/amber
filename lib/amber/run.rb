@@ -11,6 +11,7 @@ module Amber
     ].freeze
 
     attr_reader :options, :included_failures
+    attr_accessor :requirement_list
     attr_accessor(*SERVICES)
 
     def initialize(options = Options.new, **services)

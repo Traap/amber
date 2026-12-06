@@ -13,7 +13,7 @@ require 'amber'
 
 describe 'Amber CLO Version' do
   before(:all) do
-    @version = '2.7.5.417'
+    @version = '2.8.0.418'
   end
 
   describe 'no --version' do

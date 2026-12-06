@@ -71,6 +71,7 @@ module Amber
         log_command opts
         log_environment opts
         log_requirement opts
+        list_claims opts
         simulate opts
         obliterate opts
         report_dir opts
@@ -129,6 +130,15 @@ module Amber
     def self.log_requirement(opts)
       opts.on('-r', '--log-requirement', 'Log Requirement') do |z|
         @clo.options.data[:log_requirement] = z
+      end
+    end
+
+    # ---------------------------------------------------------------------- }}}
+    # {{{ List cited claims.
+
+    def self.list_claims(opts)
+      opts.on('--list-claims', 'List cited claims') do |z|
+        @clo.options.data[:list_claims] = z
       end
     end
 

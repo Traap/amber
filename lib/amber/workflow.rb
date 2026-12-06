@@ -34,6 +34,7 @@ module Amber
     # {{{ orchestrate
 
     def orchestrate
+      load_requirements if Array(@options.data[:files]).any?
       open_session_pool
       walk(@options.data[:files])
       raise_included_failures
@@ -145,6 +146,12 @@ module Amber
     # ---------------------------------------------------------------------- }}}
 
     private
+
+    def load_requirements
+      return if @run.requirement_list
+
+      @run.requirement_list = Amber::RequirementList.load(Amber::RequirementList.path_for(@options))
+    end
 
     def process_nodes
       @test.each do |node|

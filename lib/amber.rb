@@ -36,12 +36,21 @@ module Amber
     def execute(argv)
       @opts = CommandLineOptions.parse argv
       dump_parsed_data_and_exit(argv) if @opts.dump?
+      list_claims_and_exit if @opts.list_claims?
       run_factory
     rescue Amber::Include::ChildFailure => e
       warn e.message
       exit 3
     ensure
-      record_environment if @opts&.log_environment? && !@opts.dump?
+      record_environment if @opts&.log_environment? && !@opts.dump? && !@opts.list_claims?
+    end
+
+    # ---------------------------------------------------------------------- }}}
+    # {{{ List cited claims and exit.
+
+    def list_claims_and_exit
+      puts Amber::RequirementList.report(@opts)
+      exit
     end
 
     # ---------------------------------------------------------------------- }}}

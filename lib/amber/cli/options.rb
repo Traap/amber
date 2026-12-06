@@ -29,6 +29,7 @@ module Amber
       @data[:language] = Amber::Language::DEFAULT
       @data[:log_command] = false
       @data[:log_environment] = false
+      @data[:list_claims] = false
       @data[:log_requirement] = false
       @data[:obliterate] = false
       @data[:parser] = nil
@@ -131,6 +132,13 @@ module Amber
 
     def log_requirement?
       @data[:log_requirement]
+    end
+
+    # ---------------------------------------------------------------------- }}}
+    # {{{ list_claims?
+
+    def list_claims?
+      @data[:list_claims]
     end
 
     # ---------------------------------------------------------------------- }}}

@@ -22,7 +22,7 @@ been provided to demonstrate the automation framework components amber,
 
 ### TL;DR
 #### Released version
-2.7.5.417
+2.8.0.418
 
 #### Working with source
 Copy the text below and paste into a shell.
@@ -274,7 +274,7 @@ Specific options:
 ##### --help
 Show this message.
 
-2.7.5.417 is the current version.
+2.8.0.418 is the current version.
 
 #### --verbose
 Log the commands that will be run when --nodryrun is used.  **NOTE:** This
